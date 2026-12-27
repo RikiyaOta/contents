@@ -1,0 +1,7 @@
+[tools]
+terraform = "1.17.2"
+
+[settings]
+lockfile = true
+locked = true
+minimum_release_age = "3d"

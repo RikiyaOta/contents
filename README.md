@@ -1,2 +1,32 @@
 # contents
-画像などの静的コンテンツを R2 から配信するためのインフラ。RikiyaOtaの個人利用。
+
+画像などの静的コンテンツを、Cloudflare R2 のバケット `contents-data` から <https://contents.rikiyaota.kyoto> で配信するためのインフラ。
+
+ホームページの画像や Nostr のカスタム絵文字などを、git にコミットせずに置くために使う。アプリのコードはなく、ファイルの出し入れは Cloudflare の管理画面で行う。
+
+## 使い方
+
+1. Cloudflare の管理画面で R2 › `contents-data` を開く
+2. ファイルをアップロードする。フォルダを作って分けてもよい
+3. `https://contents.rikiyaota.kyoto/<フォルダ>/<ファイル名>` で配信される（例: `emoji/cat.png` に置くと `https://contents.rikiyaota.kyoto/emoji/cat.png`）
+
+削除も同じ画面で行う。
+
+- **置いたファイルは、URL を知っていれば誰でも見られる。** 見られて困るものは置かない。トップを開いてもファイルの一覧は出ない
+- **差し替えるときは、別の名前で置く。** 画像などは Cloudflare のキャッシュに残るので、同じ名前で上書きしたり削除したりしても、しばらく古いものが返ることがある。すぐに消したいときは、管理画面の Caching › Configuration › Custom Purge でその URL を消す
+
+## インフラの分担
+
+| 何を | どこで管理するか |
+| --- | --- |
+| GitHub リポジトリ、ブランチ保護、Environment `production`、tfstate 用バケット、鍵 | [platform](https://github.com/RikiyaOta/platform) |
+| バケット `contents-data` と独自ドメイン | このリポジトリの `infra/terraform/` |
+| バケットに置くファイル | Cloudflare の管理画面（git では管理しない） |
+
+鍵は platform が Environment `production` に書き込む。このリポジトリでは手で登録しない。
+
+## 変更の流れ
+
+1. `infra/terraform/` を変える PR を作る。CI（`terraform`）が整形と検証をする
+2. マージすると `terraform-apply` が動く。plan に削除か作り直しがあれば、何も変えずに止まる
+3. 止まったのが意図どおりなら、オーナーが `terraform-apply` を手動で実行し、`allow_destroy` にチェックを付ける
