@@ -27,6 +27,6 @@
 
 ## 変更の流れ
 
-1. `infra/terraform/` を変える PR を作る
-2. 本人が差分を確認して、PR に `/plan` とコメントする。plan の結果が PR にコメントされる
-3. 結果を確認してマージすると、`terraform-apply` が apply する
+1. `infra/terraform/` を変える PR を作る。CI（`terraform`）が整形と検証をする
+2. マージすると `terraform-apply` が動く。plan に削除か作り直しがあれば、何も変えずに止まる
+3. 止まったのが意図どおりなら、オーナーが `terraform-apply` を手動で実行し、`allow_destroy` にチェックを付ける
