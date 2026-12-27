@@ -30,3 +30,28 @@ resource "cloudflare_r2_custom_domain" "data" {
   enabled     = true
   min_tls     = "1.2"
 }
+
+# ブラウザのキャッシュを 5 分にする（ゾーンの既定は 4 時間）。ブラウザのキャッシュはこちらから消せないので、
+# 画像を差し替えたり消したりしたときに、古いものが長く残らないようにする。
+# Cloudflare 側のキャッシュの時間は変えない（すぐに消すときは管理画面の Custom Purge）。
+# 注意: キャッシュルールの置き場はゾーンに 1 つで、ここがゾーン全体のルールの一覧になる。
+# ほかのホスト名のルールが要るときも、管理画面や別のリポジトリで作らず、ここに足す
+resource "cloudflare_ruleset" "cache" {
+  zone_id = data.cloudflare_zone.site.zone_id
+  name    = "default"
+  kind    = "zone"
+  phase   = "http_request_cache_settings"
+
+  rules = [{
+    ref         = "contents_browser_ttl"
+    description = "contents: ブラウザのキャッシュを 5 分にする"
+    expression  = "(http.host eq \"${var.hostname}\")"
+    action      = "set_cache_settings"
+    action_parameters = {
+      browser_ttl = {
+        mode    = "override_origin"
+        default = 300
+      }
+    }
+  }]
+}
