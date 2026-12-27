@@ -13,14 +13,15 @@
 削除も同じ画面で行う。
 
 - **置いたファイルは、URL を知っていれば誰でも見られる。** 見られて困るものは置かない。トップを開いてもファイルの一覧は出ない
-- **差し替えるときは、別の名前で置く。** 画像などは Cloudflare のキャッシュに残るので、同じ名前で上書きしたり削除したりしても、しばらく古いものが返ることがある。すぐに消したいときは、管理画面の Caching › Configuration › Custom Purge でその URL を消す
+- **差し替えたり削除したりしたら、Cloudflare のキャッシュを消す。** 管理画面の Caching › Configuration › Custom Purge で、その画像の URL を指定する（Purge Everything はホームページなどのキャッシュも消えるので使わない）。消さないと、しばらく古いものが返ることがある
+- **見る人のブラウザには、最長 5 分残る。** 時間は `infra/terraform/main.tf` で決めている
 
 ## インフラの分担
 
 | 何を | どこで管理するか |
 | --- | --- |
 | GitHub リポジトリ、ブランチ保護、Environment `production`、tfstate 用バケット、鍵 | [platform](https://github.com/RikiyaOta/platform) |
-| バケット `contents-data` と独自ドメイン | このリポジトリの `infra/terraform/` |
+| バケット `contents-data`、独自ドメイン、キャッシュルール | このリポジトリの `infra/terraform/` |
 | バケットに置くファイル | Cloudflare の管理画面（git では管理しない） |
 
 鍵は platform が Environment `production` に書き込む。このリポジトリでは手で登録しない。
