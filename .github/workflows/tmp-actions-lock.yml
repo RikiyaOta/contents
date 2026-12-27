@@ -1,0 +1,25 @@
+# 一時的なワークフロー（main には入れない）。gh actions-lock で actions.lock を作り、ログに出す。
+name: tmp-actions-lock
+on:
+  push:
+    branches: [tmp-actions-lock]
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: |
+          set -euo pipefail
+          curl -sSfL -o "${RUNNER_TEMP}/gal" https://github.com/github/gh-actions-lock/releases/download/v0.5.1/linux-amd64
+          echo "94009f287cfcc046ff371824824c203a8a44c981ca2dac344052744897c29c3a  ${RUNNER_TEMP}/gal" | sha256sum -c
+          chmod +x "${RUNNER_TEMP}/gal"
+          git clone -q --depth 1 -b setup-terraform https://github.com/RikiyaOta/contents "${RUNNER_TEMP}/repo"
+          cd "${RUNNER_TEMP}/repo"
+          "${RUNNER_TEMP}/gal"
+          git status --short
+          "${RUNNER_TEMP}/gal" --no-fix
+          echo "LOCKB64:$(base64 -w0 .github/workflows/actions.lock)"
