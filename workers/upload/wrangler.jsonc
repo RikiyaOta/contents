@@ -6,6 +6,10 @@
   "observability": {
     "enabled": false
   },
+  "vars": {
+    // アップロードを許す人の公開鍵。npub1vg07ayjj6xmvya8vdzss4gw0zdge6a95gk038h4xpfw066x9vxqsp22ygn を 16 進にしたもの
+    "ALLOWED_PUBKEY": "621fee9252d1b6c274ec68a10aa1cf13519d74b4459f13dea60a5cfd68c56181"
+  },
   "r2_buckets": [
     {
       "binding": "CONTENTS_BUCKET",
