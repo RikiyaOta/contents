@@ -1,3 +1,7 @@
+// Worker のメモリは 128 MB までで、本文全体の読み込みとコピーをするので、余裕を持たせる
+const MAX_FILE_SIZE = 25 * 1024 * 1024; // 25 MB
+// multipart のヘッダーなど、ファイル以外の分
+const MAX_REQUEST_SIZE = MAX_FILE_SIZE + 1024 * 1024;
 const ALLOWED_CONTENT_TYPES = [
   "image/jpeg",
   "image/png",
@@ -51,6 +55,11 @@ export default {
 };
 
 async function handleUpload(request: Request, env: Env): Promise<Response> {
+  // 大きすぎるものは、本文をメモリに読み込む前に断る
+  if (Number(request.headers.get("content-length")) > MAX_REQUEST_SIZE) {
+    return fileTooLargeResponse();
+  }
+
   const contentType = request.headers.get("content-type") || "";
 
   let file: File | null = null;
@@ -75,6 +84,10 @@ async function handleUpload(request: Request, env: Env): Promise<Response> {
     );
   }
 
+  if (file.size > MAX_FILE_SIZE) {
+    return fileTooLargeResponse();
+  }
+
   if (!ALLOWED_CONTENT_TYPES.includes(file.type)) {
     return jsonResponse(
       { error: `Unsupported file type: ${file.type}. Allowed: ${ALLOWED_CONTENT_TYPES.join(", ")}`, status: "error" },
@@ -93,6 +106,13 @@ async function handleUpload(request: Request, env: Env): Promise<Response> {
   const publicUrl = `${PUBLIC_URL_BASE}/${key}`;
 
   return jsonResponse({ url: publicUrl, status: "success" }, 201);
+}
+
+function fileTooLargeResponse(): Response {
+  return jsonResponse(
+    { error: `File too large. Maximum size is ${MAX_FILE_SIZE / 1024 / 1024} MB.`, status: "error" },
+    413,
+  );
 }
 
 function jsonResponse(data: UploadResponse | ErrorResponse, status: number): Response {
