@@ -1,4 +1,3 @@
-const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 const ALLOWED_CONTENT_TYPES = [
   "image/jpeg",
   "image/png",
@@ -73,13 +72,6 @@ async function handleUpload(request: Request, env: Env): Promise<Response> {
     return jsonResponse(
       { error: "No file provided. Send a file with field name 'file' or use image/* content type.", status: "error" },
       400,
-    );
-  }
-
-  if (file.size > MAX_FILE_SIZE) {
-    return jsonResponse(
-      { error: `File too large. Maximum size is ${MAX_FILE_SIZE / 1024 / 1024} MB.`, status: "error" },
-      413,
     );
   }
 

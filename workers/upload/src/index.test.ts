@@ -64,25 +64,6 @@ describe("POST /api/upload", () => {
     expect(body.url).toMatch(new RegExp(`^${PUBLIC_URL_BASE}/uploads/[a-f0-9-]+\\.webp$`));
   });
 
-  it("rejects a file that is too large", async () => {
-    // 11 MB of zeros
-    const largeBuffer = new Uint8Array(11 * 1024 * 1024);
-    const formData = new FormData();
-    formData.append("file", new Blob([largeBuffer], { type: "image/png" }), "large.png");
-
-    const request = new Request("https://contents.rikiyaota.kyoto/api/upload", {
-      method: "POST",
-      body: formData,
-    });
-
-    const response = await callWorker(request);
-    expect(response.status).toBe(413);
-
-    const body = await response.json<{ error: string; status: string }>();
-    expect(body.status).toBe("error");
-    expect(body.error).toContain("too large");
-  });
-
   it("rejects unsupported content types", async () => {
     const formData = new FormData();
     formData.append("file", new Blob(["test"], { type: "application/pdf" }), "test.pdf");
