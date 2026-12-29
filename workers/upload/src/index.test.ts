@@ -64,6 +64,48 @@ describe("POST /api/upload", () => {
     expect(body.url).toMatch(new RegExp(`^${PUBLIC_URL_BASE}/uploads/[a-f0-9-]+\\.webp$`));
   });
 
+  it("accepts a file of exactly 25 MB", async () => {
+    const formData = new FormData();
+    formData.append("file", new Blob([new Uint8Array(25 * 1024 * 1024)], { type: "image/png" }), "max.png");
+
+    const request = new Request("https://contents.rikiyaota.kyoto/api/upload", {
+      method: "POST",
+      body: formData,
+    });
+
+    const response = await callWorker(request);
+    expect(response.status).toBe(201);
+  });
+
+  it("rejects a file larger than 25 MB", async () => {
+    const formData = new FormData();
+    formData.append("file", new Blob([new Uint8Array(25 * 1024 * 1024 + 1)], { type: "image/png" }), "large.png");
+
+    const request = new Request("https://contents.rikiyaota.kyoto/api/upload", {
+      method: "POST",
+      body: formData,
+    });
+
+    const response = await callWorker(request);
+    expect(response.status).toBe(413);
+
+    const body = await response.json<{ error: string; status: string }>();
+    expect(body.status).toBe("error");
+    expect(body.error).toContain("Maximum size is 25 MB");
+  });
+
+  it("rejects an oversized Content-Length without reading the body", async () => {
+    const request = new Request("https://contents.rikiyaota.kyoto/api/upload", {
+      method: "POST",
+      body: new Uint8Array([137, 80, 78, 71]),
+      headers: { "content-type": "image/png", "content-length": String(90 * 1024 * 1024) },
+    });
+
+    const response = await callWorker(request);
+    expect(response.status).toBe(413);
+    expect(request.bodyUsed).toBe(false);
+  });
+
   it("rejects unsupported content types", async () => {
     const formData = new FormData();
     formData.append("file", new Blob(["test"], { type: "application/pdf" }), "test.pdf");
