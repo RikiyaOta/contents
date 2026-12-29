@@ -44,8 +44,8 @@ resource "cloudflare_ruleset" "cache" {
 
   rules = [{
     ref         = "contents_browser_ttl"
-    description = "contents: ブラウザのキャッシュを 5 分にする"
-    expression  = "(http.host eq \"${var.hostname}\")"
+    description = "contents: ブラウザのキャッシュを 5 分にする（/api は除く）"
+    expression  = "(http.host eq \"${var.hostname}\") and (not starts_with(http.request.uri.path, \"/api\"))"
     action      = "set_cache_settings"
     action_parameters = {
       browser_ttl = {

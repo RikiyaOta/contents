@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "contents-upload",
+  "main": "src/index.ts",
+  "compatibility_date": "2024-12-01",
+  "observability": {
+    "enabled": false
+  },
+  "r2_buckets": [
+    {
+      "binding": "CONTENTS_BUCKET",
+      "bucket_name": "contents-data"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "contents.rikiyaota.kyoto/api/*",
+      "zone_name": "rikiyaota.kyoto"
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 [tools]
 terraform = "1.17.2"
+node = "26.15.1"
+pnpm = "12.31.0"
 
 [settings]
 lockfile = true

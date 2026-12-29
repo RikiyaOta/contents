@@ -3,3 +3,7 @@
 *.tfstate
 *.tfstate.*
 *.tfplan
+
+# Node.js
+node_modules/
+dist/
