@@ -50,7 +50,7 @@ jobs:
 
       - uses: jdx/mise-action@v5.5.0
         with:
-          install_args: node, pnpm
+          install_args: node pnpm
           cache_key: pnpm-${{ hashFiles('workers/upload/pnpm-lock.yaml') }}
 
       - name: Install dependencies

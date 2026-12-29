@@ -32,7 +32,7 @@ jobs:
       - uses: jdx/mise-action@v5.5.0
         with:
           cache: false
-          install_args: node, pnpm
+          install_args: node pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
